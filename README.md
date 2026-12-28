@@ -111,4 +111,4 @@ Working on AI that has to be both useful and safe? I'd be glad to compare notes:
 
 <img src="assets/footer.png" width="100%" alt="Always building. The same character seen from behind, with a laptop, facing Paris at night.">
 
-[LinkedIn](https://www.linkedin.com/in/mohamedrami-kethiri) · [AfterLeak](https://afterleak.vercel.app/) · [All repositories](https://github.com/enamont94?tab=repositories)
+[LinkedIn](https://www.linkedin.com/in/mohamedrami-kethiri) · [AfterLeak](https://afterleak.vercel.app/) · [Kodo](https://github.com/enamont94/kodo)
