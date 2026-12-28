@@ -1,9 +1,11 @@
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/banner/mobile.png">
   <source media="(max-width: 600px)" srcset="assets/banner/mobile.gif">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner/sunset.png">
   <img src="assets/banner/sunset.gif" width="100%" alt="Mohamed Rami Kethiri, AI Engineer &amp; Cybersecurity Engineer. Pixel art portrait in front of the Louvre pyramid at sunset, Paris.">
 </picture>
+</p>
 
 **I build AI systems, security tools and software products, from early prototypes to deployment.**
 
