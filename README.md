@@ -18,7 +18,7 @@ I now build complete AI products, from data model to deployment. My work covers 
 ## Selected projects
 
 <!-- PROJECTS:START -->
-### <img src="assets/projects/icon-afterleak.png" width="28" align="top" alt=""> AfterLeak
+### <picture><img src="assets/projects/icon-afterleak.png" width="28" align="top" alt=""></picture> AfterLeak
 
 **Turns a data breach notice into a personal recovery plan.** Public beta.
 
@@ -34,7 +34,7 @@ I now build complete AI products, from data model to deployment. My work covers 
 
 *TypeScript, React, ONNX Runtime Web, PDF.js, Playwright*
 
-### <img src="assets/projects/icon-kodo.png" width="28" align="top" alt=""> Kodo
+### <picture><img src="assets/projects/icon-kodo.png" width="28" align="top" alt=""></picture> Kodo
 
 **A coding agent for GitHub repositories, usable from a phone.** Pre-release.
 
@@ -48,7 +48,7 @@ I now build complete AI products, from data model to deployment. My work covers 
 
 *Python, FastAPI, PostgreSQL, Redis, Docker, Next.js, Gemini API*
 
-### <img src="assets/projects/icon-fityourresume.png" width="28" align="top" alt=""> FitYourResume
+### <picture><img src="assets/projects/icon-fityourresume.png" width="28" align="top" alt=""></picture> FitYourResume
 
 **Helps candidates prepare and track targeted job applications.** Live, closed source.
 
@@ -60,7 +60,7 @@ I now build complete AI products, from data model to deployment. My work covers 
 
 *TypeScript, Next.js, Supabase, PostgreSQL row-level security, Stripe, OpenRouter*
 
-### <img src="assets/projects/icon-bobo-news.png" width="28" align="top" alt=""> Bobo News
+### <picture><img src="assets/projects/icon-bobo-news.png" width="28" align="top" alt=""></picture> Bobo News
 
 **A French news site with an automated editorial pipeline.** Live.
 
@@ -72,7 +72,7 @@ I now build complete AI products, from data model to deployment. My work covers 
 
 *TypeScript, Next.js, Cloudflare Workers, D1, R2, Workers AI*
 
-### <img src="assets/projects/icon-bloom.png" width="28" align="top" alt=""> Bloom
+### <picture><img src="assets/projects/icon-bloom.png" width="28" align="top" alt=""></picture> Bloom
 
 **An iOS companion app for a connected bracelet.** Prototype, closed source, not yet validated on the real bracelet.
 

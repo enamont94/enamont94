@@ -128,7 +128,7 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(self.run_update(["--offline"]), 0)
         self.assertEqual(self.run_update(["--check"]), 0)
         path = self.root / "README.md"
-        path.write_text(self.text().replace("> Kodo\n", "> Kodo!\n"), encoding="utf-8")
+        path.write_text(self.text().replace("</picture> Kodo\n", "</picture> Kodo!\n"), encoding="utf-8")
         self.assertEqual(self.run_update(["--check"]), 1)
 
 

@@ -117,7 +117,8 @@ def render_projects(projects, github, profile):
         if facts.get("stars", 0) >= profile["min_stars_shown"]:
             links.append(f"{facts['stars']} stars")
 
-        icon = f'<img src="{project["icon"]}" width="28" align="top" alt=""> ' if project.get("icon") else ""
+        # Without <picture>, GitHub turns the icon into a link with no name.
+        icon = f'<picture><img src="{project["icon"]}" width="28" align="top" alt=""></picture> ' if project.get("icon") else ""
         lines = [f"### {icon}{project['name']}", "", f"**{project['summary']}** {project['status']}."]
         if project.get("image"):
             image = project["image"]
