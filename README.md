@@ -103,6 +103,11 @@ I now build complete AI products, from data model to deployment. My work covers 
 - **Questions I'm exploring:** how can an agent work on a codebase without the authority to publish? How should a model show that it isn't sure?
 
 <!-- CONTRIBUTIONS:START -->
+## Contributions
+
+<img src="assets/contributions.svg" width="100%" alt="5,573 contributions over 221 active days in the last year, drawn as a landscape crossed by a pixel art character.">
+
+5,573 contributions over 221 active days in the last year. One block is one active day, one column is one week, and gold marks the busiest days. Redrawn weekly from my public GitHub calendar.
 <!-- CONTRIBUTIONS:END -->
 
 ## Contact
