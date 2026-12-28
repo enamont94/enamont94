@@ -102,11 +102,11 @@ def render_projects(projects, github, profile):
         lines = [f"### {project['name']}", "", f"**{project['summary']}** {project['status']}."]
         if project.get("image"):
             image = project["image"]
-            lines += ["", f'<a href="{project["demo"]}"><img src="{image["path"]}" width="560" alt="{image["alt"]}"></a>']
+            lines += ["", f'<a href="{project["demo"]}"><img src="{image["path"]}" width="640" alt="{image["alt"]}"></a>']
         lines += ["", f"**Problem.** {project['problem']}", "", f"**What I built.** {project['built']}"]
         if project.get("evidence"):
             lines += ["", f"**Evidence.** {project['evidence']}"]
-        lines += ["", " · ".join(links), "", f"<sub>{' · '.join(project['stack'])}</sub>"]
+        lines += ["", " · ".join(links), "", f"*{', '.join(project['stack'])}*"]
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
 

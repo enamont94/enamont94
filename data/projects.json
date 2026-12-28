@@ -29,7 +29,7 @@
     "status": "Live, closed source",
     "summary": "Helps candidates prepare and track targeted job applications.",
     "problem": "Tailoring every application takes time, and AI writing tools tend to invent experience.",
-    "built": "The full SaaS product, from database to billing. Generated résumés and letters are checked against the candidate’s own facts, and unsupported claims are refused.",
+    "built": "The full SaaS product, from database to billing. Generated résumés and letters are checked against the candidate's own facts, and unsupported claims are refused.",
     "stack": ["TypeScript", "Next.js", "Supabase", "PostgreSQL row-level security", "Stripe", "OpenRouter"],
     "demo": "https://fityourresume.com"
   },

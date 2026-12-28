@@ -38,6 +38,8 @@ def check_readme(text, root):
             problems.append(f"image loaded from another site: {path}")
         elif not (root / path).is_file():
             problems.append(f"image not found: {path}")
+    if "<sub>" in text:
+        problems.append("<sub> lines overlap when they wrap on a phone")
     if re.search(r"<(script|style|iframe)\b", text, flags=re.I):
         problems.append("tag removed by GitHub: script, style or iframe")
     return problems

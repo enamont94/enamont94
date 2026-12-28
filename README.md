@@ -23,7 +23,7 @@ I now build complete AI products, from data model to deployment. My work covers 
 
 **Turns a data breach notice into a personal recovery plan.** Public beta.
 
-<a href="https://afterleak.vercel.app/"><img src="assets/projects/afterleak-review.png" width="560" alt="AfterLeak review screen: it quotes the sentence “Passwords were not affected” and asks the reader to confirm what it means."></a>
+<a href="https://afterleak.vercel.app/"><img src="assets/projects/afterleak-review.png" width="640" alt="AfterLeak review screen: it quotes the sentence “Passwords were not affected” and asks the reader to confirm what it means."></a>
 
 **Problem.** Breach notices are hard to read, and they rarely tell people what to do first.
 
@@ -33,7 +33,7 @@ I now build complete AI products, from data model to deployment. My work covers 
 
 [Open AfterLeak](https://afterleak.vercel.app/) · [Source code](https://github.com/enamont94/AfterLeak) · MIT license
 
-<sub>TypeScript · React · ONNX Runtime Web · PDF.js · Playwright</sub>
+*TypeScript, React, ONNX Runtime Web, PDF.js, Playwright*
 
 ### Kodo
 
@@ -47,7 +47,7 @@ I now build complete AI products, from data model to deployment. My work covers 
 
 [Source code](https://github.com/enamont94/kodo)
 
-<sub>Python · FastAPI · PostgreSQL · Redis · Docker · Next.js · Gemini API</sub>
+*Python, FastAPI, PostgreSQL, Redis, Docker, Next.js, Gemini API*
 
 ### FitYourResume
 
@@ -55,11 +55,11 @@ I now build complete AI products, from data model to deployment. My work covers 
 
 **Problem.** Tailoring every application takes time, and AI writing tools tend to invent experience.
 
-**What I built.** The full SaaS product, from database to billing. Generated résumés and letters are checked against the candidate’s own facts, and unsupported claims are refused.
+**What I built.** The full SaaS product, from database to billing. Generated résumés and letters are checked against the candidate's own facts, and unsupported claims are refused.
 
 [Open FitYourResume](https://fityourresume.com)
 
-<sub>TypeScript · Next.js · Supabase · PostgreSQL row-level security · Stripe · OpenRouter</sub>
+*TypeScript, Next.js, Supabase, PostgreSQL row-level security, Stripe, OpenRouter*
 
 ### Bobo News
 
@@ -71,7 +71,7 @@ I now build complete AI products, from data model to deployment. My work covers 
 
 [Open Bobo News](https://bobo-news.com)
 
-<sub>TypeScript · Next.js · Cloudflare Workers · D1 · R2 · Workers AI</sub>
+*TypeScript, Next.js, Cloudflare Workers, D1, R2, Workers AI*
 <!-- PROJECTS:END -->
 
 ## Technical expertise
