@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check every link and image of the public Markdown files.
 
-Local files and headings must exist. Web links must answer. A site that refuses
-automated visits (LinkedIn does) is reported as "not verifiable", never as valid.
+Local files and headings must exist. Web links must answer without asking to sign in.
+LinkedIn refuses automated visits: it is reported as "not verifiable", never as valid.
 Exit code: 1 if a link is broken.
 """
 import re
@@ -12,23 +12,45 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = ["README.md", "docs/MAINTENANCE.md"]
-REFUSED = {401, 403, 405, 429, 999}
+REFUSES_ROBOTS = {"www.linkedin.com"}
+SIGN_IN = re.compile(r"/(login|signin|sign-in|sign_in|auth)\b", re.I)
+
+
+class Tags(HTMLParser):
+    """Collect the addresses used by HTML tags, whatever the quotes."""
+
+    def __init__(self):
+        super().__init__()
+        self.found = []
+
+    def handle_starttag(self, tag, attributes):
+        for name, value in attributes:
+            if name in ("href", "src") and value:
+                self.found.append(value)
+            if name == "srcset" and value:
+                self.found += [candidate.split()[0] for candidate in value.split(",") if candidate.strip()]
 
 
 def links(text):
-    text = re.sub(r"```.*?```", "", text, flags=re.S)
-    found = re.findall(r"\]\(([^)\s]+)\)", text)
-    found += re.findall(r'(?:href|src|srcset)="([^"\s]+)"', text)
+    text = re.sub(r"```.*?```|`[^`\n]*`", "", text, flags=re.S)
+    tags = Tags()
+    tags.feed(text)
+    found = tags.found
+    # [text](address), [text](<address>), [text](address "title"), one level of parentheses in the address
+    found += re.findall(r"\]\(\s*<?((?:[^\s()<>]|\([^\s()<>]*\))+)>?(?:\s+[\"'(][^\n]*?[\"')])?\s*\)", text)
+    found += re.findall(r"^ {0,3}\[[^\]\n]+\]:\s*<?([^\s<>]+)", text, flags=re.M)
+    found += re.findall(r"<(https?://[^\s<>]+)>", text)
     return sorted(set(found))
 
 
 def anchors(text):
     titles = re.findall(r"^#{1,6} (.+)$", text, flags=re.M)
-    return {re.sub(r"[^\w\- ]", "", title.lower()).strip().replace(" ", "-") for title in titles}
+    return {re.sub(r"[^\w\- ]", "", re.sub(r"<[^>]+>", "", title).lower()).strip().replace(" ", "-") for title in titles}
 
 
 def visit(url, attempts=3):
@@ -38,12 +60,14 @@ def visit(url, attempts=3):
     for attempt in range(attempts):
         try:
             with urllib.request.urlopen(request, timeout=20) as response:
+                if SIGN_IN.search(urllib.parse.urlsplit(response.url).path) and not SIGN_IN.search(url):
+                    return "broken", "asks to sign in"
                 return "ok", str(response.status)
         except urllib.error.HTTPError as error:
-            if error.code in REFUSED:
+            if urllib.parse.urlsplit(url).hostname in REFUSES_ROBOTS and error.code not in (404, 410):
                 return "refused", f"HTTP {error.code}"
             reason = f"HTTP {error.code}"
-            if error.code in (404, 410):
+            if error.code in (401, 403, 404, 410):
                 break
         except OSError as error:
             reason = str(getattr(error, "reason", error))

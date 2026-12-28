@@ -11,11 +11,12 @@ ROOT = Path(__file__).resolve().parent.parent
 SECTIONS = ["About", "Selected projects", "Technical expertise", "Current work", "Contact"]
 SECRETS = re.compile(
     r"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|sk-[A-Za-z0-9_-]{20,}|AKIA[A-Z0-9]{16}"
+    r"|npm_[A-Za-z0-9]{30,}|xox[abprs]-[\w-]{10,}|sb_secret_\w{10,}|whsec_\w{16,}|[sr]k_live_\w{16,}|hf_[A-Za-z0-9]{30,}"
     r"|AIza[\w-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[\w-]{20,}\.[\w-]{20,}"
 )
 EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b", re.I)
 MAX_ABOUT_WORDS = 80
-MAX_IMAGE_BYTES = 300_000
+MAX_BYTES = {".png": 300_000, ".svg": 150_000, ".gif": 1_000_000}
 
 
 def check_readme(text, root):
@@ -28,12 +29,14 @@ def check_readme(text, root):
     if not 0 < count <= MAX_ABOUT_WORDS:
         problems.append(f"About has {count} words, the limit is {MAX_ABOUT_WORDS}")
     for tag in re.findall(r"<img\b[^>]*>", text):
-        if not re.search(r'alt="[^"]{10,}"', tag):
+        if not re.search(r'alt="([^"]{10,})?"', tag):  # empty means decorative
             problems.append(f"image without a useful description: {tag[:80]}")
-    for scheme in ("dark", "light"):
-        if f"(prefers-color-scheme: {scheme})" not in text:
-            problems.append(f"no banner for {scheme} mode")
-    for path in re.findall(r'(?:src|srcset)="([^"]+)"', text):
+    pictures = re.findall(r'(?:src|srcset)="([^"]+)"', text) + re.findall(r"!\[[^\]]*\]\(<?([^)\s>]+)", text)
+    if any(path.endswith(".gif") for path in pictures) and "(prefers-reduced-motion: reduce)" not in text:
+        problems.append("animated banner without a still version for reduced motion")
+    if re.search(r"!\[.{0,9}\]\(", text):
+        problems.append("Markdown image without a useful description")
+    for path in pictures:
         if path.startswith("http"):
             problems.append(f"image loaded from another site: {path}")
         elif not (root / path).is_file():
@@ -47,13 +50,17 @@ def check_readme(text, root):
 
 def check_image(path):
     data = path.read_bytes()
-    if len(data) > MAX_IMAGE_BYTES:
-        return [f"{path.name}: {len(data)} bytes, the limit is {MAX_IMAGE_BYTES}"]
+    limit = MAX_BYTES.get(path.suffix)
+    if not limit:
+        return [f"{path.name}: unexpected image type"]
+    if len(data) > limit:
+        return [f"{path.name}: {len(data)} bytes, the limit is {limit}"]
     if path.suffix == ".png":
         valid = data[:8] == b"\x89PNG\r\n\x1a\n" and all(struct.unpack(">II", data[16:24]))
         return [] if valid else [f"{path.name}: not a valid PNG"]
-    if path.suffix != ".svg":
-        return [f"{path.name}: unexpected image type"]
+    if path.suffix == ".gif":
+        valid = data[:6] == b"GIF89a" and b"NETSCAPE2.0" in data and data[-1:] == b";"
+        return [] if valid else [f"{path.name}: not a complete looping GIF"]
     try:
         tree = ElementTree.fromstring(data)
     except ElementTree.ParseError as error:

@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write # only to commit the refreshed README and data
+      contents: write # only to commit the refreshed README, data and drawing
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,7 +29,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          git add README.md data/github.json
+          git add README.md data assets/contributions.svg
           if git diff --cached --quiet; then
             echo "No change."
             exit 0

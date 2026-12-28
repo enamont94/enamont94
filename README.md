@@ -1,9 +1,8 @@
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/banner-mobile-dark.svg">
-  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/banner-mobile-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
-  <img src="assets/banner-static.png" width="100%" alt="Mohamed Rami Kethiri: AI Engineering, Cybersecurity, Product Building">
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/banner/mobile.png">
+  <source media="(max-width: 600px)" srcset="assets/banner/mobile.gif">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner/sunset.png">
+  <img src="assets/banner/sunset.gif" width="100%" alt="Mohamed Rami Kethiri, AI Engineer &amp; Cybersecurity Engineer. Pixel art portrait in front of the Louvre pyramid at sunset, Paris.">
 </picture>
 
 **I build AI systems, security tools and software products, from early prototypes to deployment.**
@@ -19,7 +18,7 @@ I now build complete AI products, from data model to deployment. My work covers 
 ## Selected projects
 
 <!-- PROJECTS:START -->
-### AfterLeak
+### <img src="assets/projects/icon-afterleak.png" width="28" align="top" alt=""> AfterLeak
 
 **Turns a data breach notice into a personal recovery plan.** Public beta.
 
@@ -29,19 +28,19 @@ I now build complete AI products, from data model to deployment. My work covers 
 
 **What I built.** An engine that runs entirely in the browser: it reads text, PDF and email files, works out which data was exposed, asks when a sentence is unclear, then orders the actions. No account, no server. An optional local model improves the reading.
 
-**Evidence.** [Published benchmark](https://github.com/enamont94/AfterLeak/blob/main/docs/BENCHMARK_RESULTS.md), including the targets it still misses.
+**Evidence.** A [published benchmark](https://github.com/enamont94/AfterLeak/blob/main/docs/BENCHMARK_RESULTS.md) on 178 unseen notices, labeled by AI: about 74% micro-F1, still short of the 95% goal.
 
 [Open AfterLeak](https://afterleak.vercel.app/) · [Source code](https://github.com/enamont94/AfterLeak) · MIT license
 
 *TypeScript, React, ONNX Runtime Web, PDF.js, Playwright*
 
-### Kodo
+### <img src="assets/projects/icon-kodo.png" width="28" align="top" alt=""> Kodo
 
 **A coding agent for GitHub repositories, usable from a phone.** Pre-release.
 
 **Problem.** Letting a model change code is easy. Keeping control of what gets published is harder.
 
-**What I built.** An agent loop with file tools, a disposable Docker sandbox that runs tests without network access, and a mandatory diff review. The model has no tool to publish, merge or read secrets.
+**What I built.** An agent loop with file tools, a disposable Docker sandbox that runs the tests without network access when a worker is available, and a mandatory diff review. The model has no tool to publish or merge, and known secret formats are masked.
 
 **Evidence.** [What is verified, and what is not yet](https://github.com/enamont94/kodo/blob/main/docs/verification.md) (in French).
 
@@ -49,29 +48,39 @@ I now build complete AI products, from data model to deployment. My work covers 
 
 *Python, FastAPI, PostgreSQL, Redis, Docker, Next.js, Gemini API*
 
-### FitYourResume
+### <img src="assets/projects/icon-fityourresume.png" width="28" align="top" alt=""> FitYourResume
 
 **Helps candidates prepare and track targeted job applications.** Live, closed source.
 
 **Problem.** Tailoring every application takes time, and AI writing tools tend to invent experience.
 
-**What I built.** The full SaaS product, from database to billing. Generated résumés and letters are checked against the candidate's own facts, and unsupported claims are refused.
+**What I built.** The full SaaS product, from database to billing. Generated résumés and letters are checked against the candidate's own facts, and unsupported claims are removed or flagged.
 
 [Open FitYourResume](https://fityourresume.com)
 
 *TypeScript, Next.js, Supabase, PostgreSQL row-level security, Stripe, OpenRouter*
 
-### Bobo News
+### <img src="assets/projects/icon-bobo-news.png" width="28" align="top" alt=""> Bobo News
 
 **A French news site with an automated editorial pipeline.** Live.
 
 **Problem.** Automated writing is only useful if weak or unsupported articles are stopped before publication.
 
-**What I built.** Scheduled jobs that collect and group sources, draft with one model and review with another. If the reviewer finds a blocking problem or is unavailable, nothing is published.
+**What I built.** Scheduled jobs that collect and group sources, write a draft, then review it in a separate pass, with a different model by default. If the reviewer finds a blocking problem or is unavailable, the article is not published automatically.
 
 [Open Bobo News](https://bobo-news.com)
 
 *TypeScript, Next.js, Cloudflare Workers, D1, R2, Workers AI*
+
+### <img src="assets/projects/icon-bloom.png" width="28" align="top" alt=""> Bloom
+
+**An iOS companion app for a connected bracelet.** Prototype, closed source, not yet validated on the real bracelet.
+
+**Problem.** Raw bracelet data is hard to decode, and easy to over-interpret.
+
+**What I built.** A decoder for the bracelet's Bluetooth protocol, the iOS app, and analysis algorithms that answer “unavailable” instead of guessing when data is missing. It is not a medical device.
+
+*Swift, TypeScript, Bluetooth Low Energy*
 <!-- PROJECTS:END -->
 
 ## Technical expertise
@@ -91,6 +100,13 @@ I now build complete AI products, from data model to deployment. My work covers 
 - **Kodo:** proving the whole path, from request to pull request, against live services.
 - **Questions I'm exploring:** how can an agent work on a codebase without the authority to publish? How should a model show that it isn't sure?
 
+<!-- CONTRIBUTIONS:START -->
+<!-- CONTRIBUTIONS:END -->
+
 ## Contact
 
 Working on AI that has to be both useful and safe? I'd be glad to compare notes: [write to me on LinkedIn](https://www.linkedin.com/in/mohamedrami-kethiri).
+
+<img src="assets/footer.png" width="100%" alt="Always building. The same character seen from behind, with a laptop, facing Paris at night.">
+
+[LinkedIn](https://www.linkedin.com/in/mohamedrami-kethiri) · [AfterLeak](https://afterleak.vercel.app/) · [All repositories](https://github.com/enamont94?tab=repositories)

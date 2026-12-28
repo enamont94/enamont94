@@ -1,11 +1,12 @@
 [
   {
     "name": "AfterLeak",
+    "icon": "assets/projects/icon-afterleak.png",
     "status": "Public beta",
     "summary": "Turns a data breach notice into a personal recovery plan.",
     "problem": "Breach notices are hard to read, and they rarely tell people what to do first.",
     "built": "An engine that runs entirely in the browser: it reads text, PDF and email files, works out which data was exposed, asks when a sentence is unclear, then orders the actions. No account, no server. An optional local model improves the reading.",
-    "evidence": "[Published benchmark](https://github.com/enamont94/AfterLeak/blob/main/docs/BENCHMARK_RESULTS.md), including the targets it still misses.",
+    "evidence": "A [published benchmark](https://github.com/enamont94/AfterLeak/blob/main/docs/BENCHMARK_RESULTS.md) on 178 unseen notices, labeled by AI: about 74% micro-F1, still short of the 95% goal.",
     "stack": ["TypeScript", "React", "ONNX Runtime Web", "PDF.js", "Playwright"],
     "demo": "https://afterleak.vercel.app/",
     "repository": "enamont94/AfterLeak",
@@ -16,30 +17,42 @@
   },
   {
     "name": "Kodo",
+    "icon": "assets/projects/icon-kodo.png",
     "status": "Pre-release",
     "summary": "A coding agent for GitHub repositories, usable from a phone.",
     "problem": "Letting a model change code is easy. Keeping control of what gets published is harder.",
-    "built": "An agent loop with file tools, a disposable Docker sandbox that runs tests without network access, and a mandatory diff review. The model has no tool to publish, merge or read secrets.",
+    "built": "An agent loop with file tools, a disposable Docker sandbox that runs the tests without network access when a worker is available, and a mandatory diff review. The model has no tool to publish or merge, and known secret formats are masked.",
     "evidence": "[What is verified, and what is not yet](https://github.com/enamont94/kodo/blob/main/docs/verification.md) (in French).",
     "stack": ["Python", "FastAPI", "PostgreSQL", "Redis", "Docker", "Next.js", "Gemini API"],
     "repository": "enamont94/kodo"
   },
   {
     "name": "FitYourResume",
+    "icon": "assets/projects/icon-fityourresume.png",
     "status": "Live, closed source",
     "summary": "Helps candidates prepare and track targeted job applications.",
     "problem": "Tailoring every application takes time, and AI writing tools tend to invent experience.",
-    "built": "The full SaaS product, from database to billing. Generated résumés and letters are checked against the candidate's own facts, and unsupported claims are refused.",
+    "built": "The full SaaS product, from database to billing. Generated résumés and letters are checked against the candidate's own facts, and unsupported claims are removed or flagged.",
     "stack": ["TypeScript", "Next.js", "Supabase", "PostgreSQL row-level security", "Stripe", "OpenRouter"],
     "demo": "https://fityourresume.com"
   },
   {
     "name": "Bobo News",
+    "icon": "assets/projects/icon-bobo-news.png",
     "status": "Live",
     "summary": "A French news site with an automated editorial pipeline.",
     "problem": "Automated writing is only useful if weak or unsupported articles are stopped before publication.",
-    "built": "Scheduled jobs that collect and group sources, draft with one model and review with another. If the reviewer finds a blocking problem or is unavailable, nothing is published.",
+    "built": "Scheduled jobs that collect and group sources, write a draft, then review it in a separate pass, with a different model by default. If the reviewer finds a blocking problem or is unavailable, the article is not published automatically.",
     "stack": ["TypeScript", "Next.js", "Cloudflare Workers", "D1", "R2", "Workers AI"],
     "demo": "https://bobo-news.com"
+  },
+  {
+    "name": "Bloom",
+    "icon": "assets/projects/icon-bloom.png",
+    "status": "Prototype, closed source, not yet validated on the real bracelet",
+    "summary": "An iOS companion app for a connected bracelet.",
+    "problem": "Raw bracelet data is hard to decode, and easy to over-interpret.",
+    "built": "A decoder for the bracelet's Bluetooth protocol, the iOS app, and analysis algorithms that answer “unavailable” instead of guessing when data is missing. It is not a medical device.",
+    "stack": ["Swift", "TypeScript", "Bluetooth Low Energy"]
   }
 ]

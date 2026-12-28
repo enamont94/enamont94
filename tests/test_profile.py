@@ -3,11 +3,17 @@ import importlib.util
 import io
 import json
 import shutil
+import sys
 import tempfile
 import unittest
+import urllib.error
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import contributions  # noqa: E402
 
 
 def load(name):
@@ -25,10 +31,20 @@ def pull(repository="other/tool", title="Fix parser", merged="2026-11-02T10:00:0
             "html_url": f"https://github.com/{repository}/pull/7", "pull_request": {"merged_at": merged}}
 
 
-def fake_api(pulls=(), private=False, release=None, stars=0, incomplete=False, fail_on=None):
-    def get(path, missing_ok=False):
+def calendar(total=3):
+    """Made-up days, used only by the tests."""
+    levels = ["NONE", "FIRST_QUARTILE", "NONE", "FOURTH_QUARTILE", "THIRD_QUARTILE", "NONE", "NONE"]
+    weeks = [{"contributionDays": [{"contributionLevel": level if total else "NONE"} for level in levels]}] * 53
+    return {"data": {"user": {"contributionsCollection": {"contributionCalendar": {
+        "totalContributions": total, "weeks": weeks}}}}}
+
+
+def fake_api(pulls=(), private=False, release=None, stars=0, incomplete=False, fail_on=None, total=3):
+    def get(path, missing_ok=False, body=None):
         if fail_on and fail_on in path:
             raise update.FetchError("HTTP 503")
+        if path == "/graphql":
+            return calendar(total)
         if path.startswith("/search"):
             return {"items": list(pulls), "incomplete_results": incomplete}
         if path.endswith("/releases/latest"):
@@ -42,6 +58,7 @@ class UpdateTest(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
         shutil.copytree(ROOT / "data", self.root / "data")
+        shutil.copytree(ROOT / "assets", self.root / "assets")
         shutil.copy(ROOT / "README.md", self.root)
 
     def run_update(self, arguments=(), **options):
@@ -50,7 +67,9 @@ class UpdateTest(unittest.TestCase):
 
     def state(self):
         return {path.name: (path.read_bytes(), path.stat().st_mtime_ns)
-                for path in (self.root / "README.md", self.root / "data" / "github.json")}
+                for path in (self.root / "README.md", self.root / "data" / "github.json",
+                             self.root / "data" / "contributions.json", self.root / "assets" / "contributions.svg")
+                if path.exists()}
 
     def text(self):
         return (self.root / "README.md").read_text(encoding="utf-8")
@@ -79,7 +98,7 @@ class UpdateTest(unittest.TestCase):
     def test_manual_text_is_preserved(self):
         path = self.root / "README.md"
         path.write_text(self.text() + "\nA sentence written by hand.\n", encoding="utf-8")
-        outside = lambda text: (text.split("<!-- PROJECTS:START -->")[0], text.split("<!-- OPEN_SOURCE:END -->")[1])
+        outside = lambda text: (text.split("<!-- PROJECTS:START -->")[0], text.split("<!-- CONTRIBUTIONS:END -->")[1])
         before = outside(self.text())
         self.assertEqual(self.run_update(pulls=[pull()], stars=50), 0)
         self.assertEqual(outside(self.text()), before)
@@ -100,7 +119,7 @@ class UpdateTest(unittest.TestCase):
 
     def test_titles_from_other_people_are_escaped(self):
         self.run_update(pulls=[pull(title="x](https://evil.example) <img src=x>\n<!-- OPEN_SOURCE:END -->")])
-        section = self.text().split("<!-- OPEN_SOURCE:START -->")[1]
+        section = self.text().split("<!-- OPEN_SOURCE:START -->")[1].split("## Current work")[0]
         self.assertNotIn("<img", section)
         self.assertIn(r"x\]\(https://evil.example\)", section)
         self.assertEqual(self.run_update(), 0)
@@ -109,8 +128,48 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(self.run_update(["--offline"]), 0)
         self.assertEqual(self.run_update(["--check"]), 0)
         path = self.root / "README.md"
-        path.write_text(self.text().replace("### Kodo", "### Kodo!"), encoding="utf-8")
+        path.write_text(self.text().replace("> Kodo\n", "> Kodo!\n"), encoding="utf-8")
         self.assertEqual(self.run_update(["--check"]), 1)
+
+
+    def test_calendar_failure_keeps_the_previous_drawing(self):
+        self.assertEqual(self.run_update(), 0)
+        before = self.state()
+        self.assertEqual(self.run_update(fail_on="/graphql", stars=50), 0)
+        after = self.state()
+        self.assertEqual(after["contributions.svg"], before["contributions.svg"])
+        self.assertEqual(after["contributions.json"], before["contributions.json"])
+        self.assertIn("50 stars", self.text())
+        self.assertIn("## Contributions", self.text())
+
+    def test_no_contribution_section_without_activity(self):
+        self.run_update(total=0)
+        self.assertNotIn("## Contributions", self.text())
+
+    def test_failed_write_leaves_no_partial_state(self):
+        self.run_update()
+        before = self.state()
+        with mock.patch.object(update.os, "chmod", side_effect=OSError("disk full")), self.assertRaises(OSError):
+            self.run_update(stars=50)
+        self.assertEqual(self.state(), before)
+        self.assertEqual([path.name for path in self.root.rglob("tmp*")], [])
+
+    def test_addresses_cannot_close_a_link(self):
+        self.assertEqual(update.safe_url("https://a.example/v1(x)<y>"), "https://a.example/v1%28x%29%3Cy%3E")
+
+
+class ContributionsTest(unittest.TestCase):
+    def test_one_block_for_each_active_day(self):
+        data = contributions.read_calendar(calendar())
+        svg = contributions.render_svg(data)
+        ElementTree.fromstring(svg)
+        self.assertEqual(svg.count('rx="1"'), 53 * 3)
+        self.assertIn("prefers-reduced-motion", svg)
+
+    def test_unknown_answer_is_refused(self):
+        for answer in ({"errors": []}, {"data": {"user": None}}):
+            with self.assertRaises((KeyError, TypeError)):
+                contributions.read_calendar(answer)
 
 
 class LinksTest(unittest.TestCase):
@@ -125,6 +184,21 @@ class LinksTest(unittest.TestCase):
         self.assertEqual(self.check("[a](https://a.example)", "refused"), 0)
         self.assertEqual(self.check("[a](https://a.example)", "broken"), 1)
 
+    def test_every_syntax_is_read(self):
+        text = """[a](https://e.example/1 "Title") [b](<https://e.example/2>) [c](https://e.example/3_(x)) [d][ref]
+<https://e.example/4> <a href='https://e.example/5'>e</a> <source srcset="a.png 1x, b.png 2x"> `[no](https://e.example/6)`
+
+[ref]: https://e.example/7
+"""
+        self.assertEqual(links.links(text), sorted(["https://e.example/1", "https://e.example/2", "https://e.example/3_(x)",
+                         "https://e.example/4", "https://e.example/5", "https://e.example/7", "a.png", "b.png"]))
+
+    def test_only_linkedin_may_refuse_the_visit(self):
+        for url, state in (("https://www.linkedin.com/in/x", "refused"), ("https://a.example/", "broken")):
+            error = urllib.error.HTTPError(url, 403, "no", {}, None)
+            with mock.patch.object(links.urllib.request, "urlopen", side_effect=error):
+                self.assertEqual(links.visit(url, attempts=1)[0], state)
+
     def test_local_targets(self):
         self.assertEqual(self.check("## My part\n[a](#my-part)"), 0)
         self.assertEqual(self.check("## My part\n[a](#other)"), 1)
@@ -138,7 +212,7 @@ class ReadmeTest(unittest.TestCase):
     def test_problems_are_found(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
         for broken in (text.replace("## Contact", "## Hello"), text.replace("## About\n", "## About\n" + "word " * 81),
-                       text + '<img src="assets/none.png" alt="A missing picture">', text + '<img src="assets/banner-static.png">',
+                       text + '<img src="assets/none.png" alt="A missing picture">', text + '<img src="assets/footer.png">',
                        text + '<img src="https://x.example/a.png" alt="A remote picture">'):
             self.assertTrue(readme.check_readme(broken, ROOT))
 
@@ -154,14 +228,15 @@ class ReadmeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "a.txt").write_text("sk-or-v1-" + "0" * 40)
+            (root / "c.txt").write_text("whsec_" + "a" * 32)
             (root / "b.txt").write_text("someone" + "@" + "mail.test")
-            self.assertEqual(len(readme.check_privacy(root, ["a.txt", "b.txt"])), 2)
+            self.assertEqual(len(readme.check_privacy(root, ["a.txt", "b.txt", "c.txt"])), 3)
 
     def test_data_files_are_consistent(self):
         projects = json.loads((ROOT / "data" / "projects.json").read_text(encoding="utf-8"))
         for project in projects:
             self.assertTrue({"name", "status", "summary", "problem", "built", "stack"} <= set(project))
-            self.assertTrue(project.get("demo") or project.get("repository"))
+            self.assertTrue(project.get("demo") or project.get("repository") or "closed source" in project["status"])
             if project.get("image"):
                 self.assertIn("demo", project)
 
